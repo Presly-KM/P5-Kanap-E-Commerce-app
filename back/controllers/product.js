@@ -5,7 +5,7 @@ exports.getAllProducts = (req, res, next) => {
   Product.find().then(
     (products) => {
       const mappedProducts = products.map((product) => {
-        product.imageUrl = req.protocol + '://' + req.get('host') + '/images/' + product.imageUrl;
+        product.imageUrl = 'https://' + req.get('host') + '/images/' + product.imageUrl;
         return product;
       });
       res.status(200).json(mappedProducts);
@@ -23,7 +23,7 @@ exports.getOneProduct = (req, res, next) => {
       if (!product) {
         return res.status(404).send(new Error('Product not found!'));
       }
-      product.imageUrl = req.protocol + '://' + req.get('host') + '/images/' + product.imageUrl;
+      product.imageUrl = 'https://' + req.get('host') + '/images/' + product.imageUrl;
       res.status(200).json(product);
     }
   ).catch(
@@ -48,12 +48,12 @@ exports.getOneProduct = (req, res, next) => {
  */
 exports.orderProducts = (req, res, next) => {
   if (!req.body.contact ||
-      !req.body.contact.firstName ||
-      !req.body.contact.lastName ||
-      !req.body.contact.address ||
-      !req.body.contact.city ||
-      !req.body.contact.email ||
-      !req.body.products) {
+    !req.body.contact.firstName ||
+    !req.body.contact.lastName ||
+    !req.body.contact.address ||
+    !req.body.contact.city ||
+    !req.body.contact.email ||
+    !req.body.products) {
     return res.status(400).send(new Error('Bad request!'));
   }
   let queries = [];
@@ -64,7 +64,7 @@ exports.orderProducts = (req, res, next) => {
           if (!product) {
             reject('Product not found: ' + productId);
           }
-          product.imageUrl = req.protocol + '://' + req.get('host') + '/images/' + product.imageUrl;
+          product.imageUrl = 'https://' + req.get('host') + '/images/' + product.imageUrl;
           resolve(product);
         }
       ).catch(
