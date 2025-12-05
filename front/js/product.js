@@ -7,7 +7,7 @@ if (!id) {                                                                      
     window.location.href = 'index.html'                                                             // ...on redirige l'utilisateur vers la page d'accueil (index.html)
 }
 
-fetch(`http://localhost:3000/api/products/${id}`)                                                   // On utilise la méthode fetch() pour faire une requête HTTP GET à l'API pour récupérer les données du produit avec l'id spécifié dans l'URL et qui a été récupéré plus haut (l.2-4).
+fetch(`https://kanap-api-rwft.onrender.com/api/products/${id}`)                                     // 🚨 ATTENTION ! On remplace ici https://localhost:3000 par https://kanap-api-rwft.onrender.com qui est l'API donné par Render pour pouvoir héberger le site en ligne (Vercel , Netifly). 🚨 On utilise la méthode fetch() pour faire une requête HTTP GET à l'API pour récupérer les données du produit avec l'id spécifié dans l'URL et qui a été récupéré plus haut (l.2-4).
     .then((response) => response.json())
     .then((res) => handleData(res))                                                                 // Quand on reçoit la réponse de l'API, on la transforme en JSON et on l'envoie à la fonction handleData() pour traiter les données du produit.
     .catch((error) => {
@@ -17,7 +17,7 @@ fetch(`http://localhost:3000/api/products/${id}`)                               
 
 function handleData(couch) {                                                                        // On crée une fonction handleData() qui va nous permettre de traiter les données du produit. On lui passe en paramètre les données du produit (couch).
     const { altTxt, colors, description, imageUrl, name, price } = couch                            // On utilise la destructuration pour récupérer les données du produit. On crée une variable pour chaque donnée que l'on va utiliser.
-    makeImage(imageUrl, altTxt)                                                                                 
+    makeImage(imageUrl, altTxt)
     makeTitle(name)
     makePrice(price)
     makeCartContent(description)
@@ -49,7 +49,7 @@ function makeCartContent(description) {                                         
 
 function makeColors(colors) {                                                                       // On crée une fonction makeColors() qui va nous permettre de créer les options de couleur pour le produit. On lui passe en paramètre les couleurs du produit.
     const select = document.querySelector("#colors")
-    if (select != null) { 
+    if (select != null) {
         colors.forEach((color) => {
             const option = document.createElement("option")
             option.value = color
@@ -67,7 +67,7 @@ function handleClick() {                                                        
     const quantity = document.querySelector("#quantity").value
 
     if (isOrderInvalid(color, quantity)) return                                                     // Si la commande est invalide (si l'utilisateur n'a pas sélectionné de couleur ou de quantité) on arrête l'exécution de la fonction.
-    
+
     addToCart(id, color, quantity)
     alert("L'article a été ajouté à votre panier ! 👍")
     redirectToCart()
@@ -76,11 +76,11 @@ function handleClick() {                                                        
 function addToCart(productId, color, quantity) {                                                    // On crée une fonction addToCart() qui va nous permettre d'ajouter le produit au panier. On lui passe en paramètre l'id du produit, la couleur et la quantité.
     const cartData = localStorage.getItem('kanapCart')                                              // On récupère les données du panier dans le localStorage. On utilise la méthode getItem() de l'interface Storage pour récupérer les données du panier qui sont stockées sous la clé 'kanapCart'. On assigne ces données à la variable cartData.
     let cart = cartData ? JSON.parse(cartData) : []                                                 // Si les données du panier existent, on les transforme en objet JavaScript avec la méthode JSON.parse() et on les assigne à la variable cart. Sinon, on initialise cart comme un tableau vide.
-    
+
     const existingItemIndex = cart.findIndex(item =>                                                // On avait récupéré les données du panier dans le localStorage (l.76) dans le but de vérifier si le produit qu'on veut ajouter au panier existe déjà dans le panier (même id et même couleur). Pour cela on utilise la méthode findIndex() de l'interface Array qui va nous permettre de trouver l'index de l'élément dans le tableau cart qui correspond au produit qu'on veut ajouter au panier.
         item.id === productId && item.color === color
     )
-    
+
     if (existingItemIndex > -1) {                                                                   // Si le produit existe déjà dans le panier (si l'index est supérieur à -1)...
         cart[existingItemIndex].quantity += Number(quantity)                                        // ...on met à jour la quantité en ajoutant la nouvelle quantité à l'ancienne.
         alert(`L'article est déjà dans le panier. La quantité a été augmentée : ${cart[existingItemIndex].quantity}`)
@@ -91,7 +91,7 @@ function addToCart(productId, color, quantity) {                                
             quantity: Number(quantity)
         })
     }
-    
+
     localStorage.setItem('kanapCart', JSON.stringify(cart))                                         // On enregistre les données du panier mises à jour dans le localStorage en utilisant la méthode setItem() de l'interface Storage. On transforme l'objet cart en chaîne JSON avec la méthode JSON.stringify() et on le stocke sous la clé 'kanapCart'.
 }
 

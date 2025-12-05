@@ -17,10 +17,10 @@ function loadAllProductsAndDisplay() {
         setupOrderButton()
         return
     }
-    
+
     // Récupérer tous les IDs uniques
     const uniqueIds = getUniqueProductIds()                                           // ← On crée une fonction getUniqueProductIds() qui va nous permettre de récupérer tous les IDs uniques des produits dans le panier.
-    
+
     // Faire un seul fetch pour tous les produits
     fetchAllProducts(uniqueIds)                                                       // ← On crée une fonction fetchAllProducts() qui va nous permettre de faire un seul fetch pour tous les produits en utilisant Promise.all. On passe les IDs uniques à cette fonction pour qu'elle puisse récupérer les données de chaque produit. uniqueIds dit : "Va chercher seulement les produits DONT ON A VRAIMENT BESOIN, sans gaspiller d'appels API en doublons (les id identiques) !"
         .then((allProducts) => {
@@ -35,11 +35,11 @@ function loadAllProductsAndDisplay() {
 
 function fetchAllProducts(productIds) {
     // Créer un tableau de promesses pour tous les produits
-    const fetchPromises = productIds.map(id => 
-        fetch(`http://localhost:3000/api/products/${id}`)
-        .then(res => res.json())
+    const fetchPromises = productIds.map(id =>
+        fetch(`https://kanap-api-rwft.onrender.com/api/products/${id}`)                // 🚨 ATTENTION ! On remplace ici https://localhost:3000 par https://kanap-api-rwft.onrender.com qui est l'API donné par Render pour pouvoir héberger le site en ligne (Vercel , Netifly). 🚨
+            .then(res => res.json())
     )
-    
+
     // Retourner une promesse qui attend tous les fetch
     return Promise.all(fetchPromises)                                                  // ← On utilise Promise.all pour attendre que toutes les promesses soient résolues avant de continuer. CETTE LIGNE dit deux choses : 1."Attends que tous les fetch soient terminés" 2."Puis donne-moi TOUS les résultats en même temps"
 }
@@ -47,7 +47,7 @@ function fetchAllProducts(productIds) {
 function displayAllItems(allProducts) {
     const cartItemsSection = document.querySelector("#cart__items")
     cartItemsSection.innerHTML = ''
-    
+
     cart.forEach((item) => {
         // Trouver le produit correspondant dans les données chargées
         const product = allProducts.find(p => p._id === item.id)
@@ -66,10 +66,10 @@ function createArticleElement(item, product) {
     const article = makeArticle(item)
     const imageDiv = createImageSection(product) // ← Données déjà disponibles
     const contentDiv = createContentSection(item, product) // ← Données déjà disponibles
-    
+
     article.appendChild(imageDiv)
     article.appendChild(contentDiv)
-    
+
     return article
 }
 
@@ -186,22 +186,22 @@ function handleQuantityChange(id, color, newValue) {
 function removeItemFromStorage(item) {
     const cartData = localStorage.getItem('kanapCart')
     let cart = cartData ? JSON.parse(cartData) : []
-    
-    const updatedCart = cart.filter(cartItem => 
+
+    const updatedCart = cart.filter(cartItem =>
         !(cartItem.id === item.id && cartItem.color === item.color)
     )
-    
+
     localStorage.setItem('kanapCart', JSON.stringify(updatedCart))
 }
 
 function saveItemToStorage(updatedItem) {
     const cartData = localStorage.getItem('kanapCart')
     let cart = cartData ? JSON.parse(cartData) : []
-    
-    const itemIndex = cart.findIndex(cartItem => 
+
+    const itemIndex = cart.findIndex(cartItem =>
         cartItem.id === updatedItem.id && cartItem.color === updatedItem.color
     )
-    
+
     if (itemIndex > -1) {
         cart[itemIndex].quantity = updatedItem.quantity
         localStorage.setItem('kanapCart', JSON.stringify(cart))
@@ -238,16 +238,16 @@ function calculateTotalQuantity() {
 
 function calculateTotalPrice(allProducts) {
     const totalPrice = document.querySelector("#totalPrice")
-    
+
     let total = 0
-    
+
     cart.forEach((item) => {
         const product = allProducts.find(p => p._id === item.id)
         if (product) {
             total += product.price * item.quantity
         }
     })
-    
+
     if (totalPrice) {
         totalPrice.textContent = total.toFixed(2)
     }
@@ -266,29 +266,29 @@ function submitForm(e) {
         alert("Veuillez sélectionner des articles à acheter")
         return
     }
-    
+
     if (isFormInvalid()) return
     if (isEmailInvalid()) return
 
     const body = prepareOrderData()
-    
-    fetch("http://localhost:3000/api/products/order", {
+
+    fetch("https://kanap-api-rwft.onrender.com/api/products/order", {                                    // 🚨 ATTENTION ! On remplace ici https://localhost:3000 par https://kanap-api-rwft.onrender.com qui est l'API donné par Render pour pouvoir héberger le site en ligne (Vercel , Netifly). 🚨 On utilise la méthode fetch() pour faire une requête HTTP POST à l'API pour envoyer les données de la commande.
         method: "POST",
         body: JSON.stringify(body),
         headers: {
             "Content-Type": "application/json"
         }
     })
-    .then((res) => res.json())
-    .then((data) => {
-        const orderId = data.orderId
-        localStorage.removeItem('kanapCart')
-        window.location.href = "confirmation.html?orderId=" + orderId
-    })
-    .catch((err) => {
-        console.error(err)
-        alert("Erreur lors de la commande")
-    })
+        .then((res) => res.json())
+        .then((data) => {
+            const orderId = data.orderId
+            localStorage.removeItem('kanapCart')
+            window.location.href = "confirmation.html?orderId=" + orderId
+        })
+        .catch((err) => {
+            console.error(err)
+            alert("Erreur lors de la commande")
+        })
 }
 
 function isEmailInvalid() {                                                                                // On crée une fonction isEmailInvalid() qui va nous permettre de vérifier si l'email est valide ou non.
@@ -305,42 +305,42 @@ function isEmailInvalid() {                                                     
 function isFormInvalid() {
     const form = document.querySelector(".cart__order__form")
     const inputs = form.querySelectorAll("input")
-    
-    const hasEmptyField = Array.from(inputs).some(input => 
+
+    const hasEmptyField = Array.from(inputs).some(input =>
         input.value.trim() === ""
     )
-    
+
     if (hasEmptyField) {
         alert("Veuillez remplir tous les champs")
         return true
     }
-    
+
     const firstName = document.getElementById("firstName").value
     const nameRegex = /^[a-zA-ZÀ-ÿ\s\-']+$/
-    
+
     if (!nameRegex.test(firstName)) {
         alert("Le prénom ne doit contenir que des lettres, espaces, traits d'union (-) et apostrophes (')")
         return true
     }
-    
+
     const lastName = document.getElementById("lastName").value
     if (!nameRegex.test(lastName)) {
         alert("Le nom ne doit contenir que des lettres, espaces, traits d'union (-) et apostrophes (')")
         return true
     }
-    
+
     const city = document.getElementById("city").value
     if (!nameRegex.test(city)) {
         alert("La ville ne doit contenir que des lettres, espaces, traits d'union (-) et apostrophes (')")
         return true
     }
-    
+
     const address = document.getElementById("address").value
     if (address.trim().length < 3) {
         alert("L'adresse est trop courte")
         return true
     }
-    
+
     return false
 }
 
@@ -351,7 +351,7 @@ function prepareOrderData() {
     const address = form.elements.address.value
     const city = form.elements.city.value
     const email = form.elements.email.value
-    
+
     const body = {
         contact: {
             firstName: firstName,

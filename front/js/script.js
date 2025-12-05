@@ -1,11 +1,11 @@
-fetch("http://localhost:3000/api/products")                                        // On utilise la méthode fetch() pour aller chercher les données de l'API. On lui passe en paramètre l'url de l'API.
+fetch("https://kanap-api-rwft.onrender.com/api/products")                          // 🚨 ATTENTION ! On remplace ici https://localhost:3000 par https://kanap-api-rwft.onrender.com qui est l'API donné par Render pour pouvoir héberger le site en ligne (Vercel , Netifly). 🚨 On utilise la méthode fetch() pour aller chercher les données de l'API. On lui passe en paramètre l'url de l'API.
     .then((response) => response.json())                                           // On va chercher la réponse de l'API et on la transforme en JSON. On utilise la méthode "then" pour dire d'attendre la réponse de l'API avant de continuer avec cette réponse de l'API que l'on va ensuite transformer en JSON par la méthode json(). 
     .then((data) => addProducts(data))                                             // Quand on recoit les données de la réponse, on les envoie à la fonction addProducts().
 
 // altTxt: "Photo d'un canapé bleu, deux places"
 // colors: (3) ['Blue', 'White', 'Black'] 
 // description: "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
-// imageUrl : "http://localhost:3000/images/kanap01.jpeg"
+// imageUrl : "https://kanap-api-rwft.onrender.com/images/kanap01.jpeg"
 // name : "Kanap Sinopé"
 // price : 1849
 // _id : "107fb5b75607497b96722bda5b504926"
@@ -59,7 +59,7 @@ function appendArticleToAnchor(anchor, article) {                               
 
 function makeImage(imageUrl, altTxt) {                                             // On crée une fonction qui va nous permettre de créer une image (un <img>) et on lui passe en paramètre l'url de l'image et le texte alternatif.
     const image = document.createElement("img")                                    // On crée un élément <img> et on l'assigne à la variable image. On crée le "<img src="..." alt="...">"
-    image.src = imageUrl                                                           // On y incorpore l'url de l'image comme dans le html de tel sorteque : "<img src="http://localhost:3000/images/kanap01.jpeg" alt="Photo d'un canapé bleu, deux places">"                                 
+    image.src = imageUrl                                                           // On y incorpore l'url de l'image comme dans le html de tel sorteque : "<img src="https://kanap-api-rwft.onrender.com/images/kanap01.jpeg" alt="Photo d'un canapé bleu, deux places">"                                 
     image.alt = altTxt                                                             // On y incorpore le texte alternatif de l'image comme dans le html de tel sorteque : "<img src="..." alt="Photo d'un canapé bleu, deux places">"
     return image
 }
@@ -76,6 +76,6 @@ function makeParagraph(description) {                                           
     const p = document.createElement("p")                                          // On crée un élément <p> et on l'assigne à la variable p. On crée le "<p>...</p>"
     p.textContent = description                                                    // On y incorpore la description du produit comme dans le html de tel sorteque : "<p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>"
     p.classList.add("productDescription")                                          // La aussi on ajoute le productdescription pour rester fidele a ce qu'on voit dans le html
-    return p 
+    return p
 }
 
